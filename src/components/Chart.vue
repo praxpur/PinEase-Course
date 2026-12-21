@@ -1,0 +1,99 @@
+<script setup>
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import * as echarts from 'echarts'
+
+const props = defineProps({
+  stats: { type: Array, required: true },
+  variant: { type: String, default: 'time' },
+  dark: { type: Boolean, default: false },
+})
+
+const element = ref(null)
+let chart = null
+let observer = null
+
+function render() {
+  if (!chart) return
+  const styles = getComputedStyle(document.documentElement)
+  const color = (name) => styles.getPropertyValue('--chart-' + name).trim()
+  const options = {
+    animation: true,
+    animationDuration: 500,
+    textStyle: { fontFamily: "'DM Sans', 'Noto Sans SC', sans-serif", fontSize: 12, color: color('text') },
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: color('surface'),
+      borderColor: color('border'),
+      padding: 12,
+      textStyle: { color: color('text'), fontSize: 12 },
+    },
+    grid: { left: 40, right: 12, top: 22, bottom: 30 },
+    xAxis: {
+      type: 'category',
+      data: props.stats.map((s) => s.date.slice(5).replace('-', '/')),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { margin: 14, color: color('text') },
+    },
+    yAxis: {
+      type: 'value',
+      max: props.variant === 'ratio' ? 100 : undefined,
+      axisLabel: { color: color('text'), formatter: props.variant === 'ratio' ? '{value}%' : '{value}分' },
+      splitLine: { lineStyle: { color: color('grid'), type: 'dashed' } },
+    },
+    series:
+      props.variant === 'ratio'
+        ? [
+            {
+              name: '良好占比',
+              type: 'line',
+              smooth: 0.2,
+              connectNulls: false,
+              data: props.stats.map((s) => (s.ratio === null ? null : Math.round(s.ratio * 100))),
+              symbolSize: 6,
+              lineStyle: { color: color('line'), width: 2 },
+              itemStyle: { color: color('line') },
+              areaStyle: { color: color('area'), opacity: 0.7 },
+            },
+          ]
+        : [
+            {
+              name: '参考坐姿',
+              type: 'bar',
+              stack: 'time',
+              barMaxWidth: 28,
+              itemStyle: { color: color('good'), borderRadius: [0, 0, 3, 3] },
+              data: props.stats.map((s) => Number((s.goodSeconds / 60).toFixed(1))),
+            },
+            {
+              name: '偏离参考',
+              type: 'bar',
+              stack: 'time',
+              barMaxWidth: 28,
+              itemStyle: { color: color('bad'), borderRadius: [4, 4, 0, 0] },
+              data: props.stats.map((s) => Number((s.badSeconds / 60).toFixed(1))),
+            },
+          ],
+  }
+  chart.setOption(options, true)
+}
+
+watch(() => [props.stats, props.variant, props.dark], render, { deep: true, flush: 'post' })
+
+onMounted(() => {
+  if (!element.value) return
+  chart = echarts.init(element.value)
+  render()
+  observer = new ResizeObserver(() => chart?.resize())
+  observer.observe(element.value)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  chart?.dispose()
+})
+</script>
+
+<template>
+  <div ref="element" class="trend-chart" />
+</template>

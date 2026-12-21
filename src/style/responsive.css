@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Responsive (媒体查询断点)
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .monitor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-stage {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 960px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-band {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .summary-metrics {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary-metrics > div {
+    border-left: 0;
+    padding: 10px 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-rail {
+    display: none;
+  }
+
+  .mobile-topbar {
+    display: flex;
+  }
+
+  .mobile-tabbar-wrap {
+    display: block;
+  }
+
+  .app-shell {
+    padding-left: 0;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .main-content {
+    width: min(100% - 32px, 600px);
+  }
+
+  .view {
+    padding: 16px 0 36px;
+  }
+
+  .home-view {
+    padding-top: 6px;
+  }
+
+  .page-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 28px;
+  }
+
+  .hero-copy {
+    padding: 0;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+  }
+
+  .hero-visual {
+    min-height: 320px;
+  }
+
+  .section-heading {
+    align-items: start;
+    flex-direction: column;
+    margin-top: 52px;
+  }
+
+  .feature-grid,
+  .settings-strip,
+  .about-cards,
+  .how-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .about-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .feature-card {
+    min-height: 0;
+  }
+
+  .camera-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 270px;
+  }
+
+  .stage-privacy {
+    display: none;
+  }
+
+  .daily-table .col-bar,
+  .daily-table .col-split {
+    display: none;
+  }
+
+  .daily-table th,
+  .daily-table td {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .record-table-head,
+  .record-row {
+    grid-template-columns: 1.5fr 1fr .9fr 18px;
+    gap: 8px;
+    padding: 0 14px;
+  }
+
+  .record-table-head span:nth-child(4),
+  .record-row span:nth-child(4) {
+    display: none;
+  }
+
+  .toast {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    left: 50%;
+    max-width: calc(100% - 32px);
+  }
+}
