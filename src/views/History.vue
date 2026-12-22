@@ -2,9 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useMonitor } from '../lib/useMonitor.js'
 import { computeHealthScore, csvSummary, dailyStats, dateLabel, downloadFile, duration, localDay, shortTime } from '../lib/format.js'
-import ScoreRing from './Score.vue'
-import SplitText from './Split.vue'
-import TrendChart from './Chart.vue'
+import ScoreRing from '../components/history/Score.vue'
+import SplitText from '../components/effects/Split.vue'
+import TrendChart from '../components/history/Chart.vue'
 
 defineProps({
   dark: { type: Boolean, default: false },
@@ -247,6 +247,7 @@ function exportCSV() {
       </div>
 
       <div v-else class="records-table">
+        
         <div class="record-table-head">
           <span>开始时间</span>
           <span>有效时长</span>
@@ -254,6 +255,7 @@ function exportCSV() {
           <span>提醒</span>
           <span />
         </div>
+
         <button v-for="record in visibleRecords" :key="record.id" class="record-row" @click="details = record">
           <span>
             <strong>{{ dateLabel(localDay(record.startedAt)) }}</strong>
@@ -295,6 +297,7 @@ function exportCSV() {
           <div><dt>离座 / 暂停</dt><dd>{{ duration((details.absentSeconds || 0) + (details.pausedSeconds || 0)) }}</dd></div>
         </dl>
         <h4 class="detail-heading">提醒记录</h4>
+
         <ul class="reminder-list">
           <li v-for="(event, index) in details.reminders || []" :key="index">
             <span>{{ shortTime(event.at) }}</span>
@@ -302,6 +305,7 @@ function exportCSV() {
           </li>
           <li v-if="!(details.reminders || []).length" class="muted-text">这一段没有触发提醒。</li>
         </ul>
+
       </div>
     </div>
   </section>

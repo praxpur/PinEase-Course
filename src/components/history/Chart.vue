@@ -14,6 +14,7 @@ let observer = null
 
 function render() {
   if (!chart) return
+  
   const styles = getComputedStyle(document.documentElement)
   const color = (name) => styles.getPropertyValue('--chart-' + name).trim()
   const options = {

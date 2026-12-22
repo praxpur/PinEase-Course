@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useMonitor } from '../lib/useMonitor.js'
+import { useMonitor } from '../../lib/useMonitor.js'
 import PostureIllustration from './Illustration.vue'
 
 const monitor = useMonitor()

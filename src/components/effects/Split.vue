@@ -8,6 +8,7 @@ const props = defineProps({
 })
 
 const chars = computed(() => [...props.text])
+//按 Unicode 码点拆分字符串
 </script>
 
 <template>
@@ -19,6 +20,7 @@ const chars = computed(() => [...props.text])
       :style="{ animationDelay: delay + i * stagger + 'ms' }"
     >
       {{ ch === ' ' ? '\u00a0' : ch }}
+      <!-- 普通空格放进 inline-block 的 <span> 里会被浏览器折叠掉（宽度变 0），换成不换行空格 \u00a0 才能保留英文单词之间的空隙 -->
     </span>
   </span>
 </template>
@@ -26,6 +28,7 @@ const chars = computed(() => [...props.text])
 <style>
 .split-ch {
   display: inline-block;
+  /* Material Design 3 减速曲线 */
   animation: split-in 0.9s cubic-bezier(0.2, 0, 0, 1) backwards;
   transform-origin: 50% 100%;
 }

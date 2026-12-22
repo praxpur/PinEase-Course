@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount,onMounted,ref } from 'vue';
-import {finePointer,mouse} from '../lib/fx.js'
+import {finePointer,mouse} from '../../lib/effects.js'
 
 const supported = finePointer()
 const dot = ref(null)

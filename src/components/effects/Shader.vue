@@ -1,6 +1,6 @@
 <script setup>
     import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-    import { cssColor, mouse, useThemeVersion } from '../lib/fx.js'
+    import { cssColor, mouse, useThemeVersion } from '../../lib/effects.js'
 
     const el = ref(null)
     const theme = useThemeVersion()

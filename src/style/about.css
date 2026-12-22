@@ -16,7 +16,7 @@
   text-align: center;
 }
 
-.about-glow {
+.about-avatar-glow {
   position: absolute;
   top: -84px;
   left: 50%;
@@ -65,7 +65,7 @@
   font-size: 14px;
 }
 
-.about-actions {
+.about-contact {
   position: relative;
   display: flex;
   flex-wrap: wrap;

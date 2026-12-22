@@ -1,4 +1,4 @@
-import { finePointer } from './fx.js'
+import { finePointer } from './effects.js'
 
 // v-tilt：3D 透视倾斜 + 跟随光斑。
 export const vTilt = {

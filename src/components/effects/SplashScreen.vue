@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted,ref } from 'vue';
-import Logo from './Logo.vue';
+import Logo from '../layout/Logo.vue';
 
 const visible = ref(true)
 const leaving = ref(false)

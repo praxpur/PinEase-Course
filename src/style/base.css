@@ -58,7 +58,7 @@ button:disabled {
   outline-offset: 2px;
 }
 
-.fx-layer {
+.effects-layer {
   position: fixed;
   inset: 0;
   z-index: -1;

@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { cssColor, mouse, useThemeVersion } from '../lib/fx.js'
+import { cssColor, mouse, useThemeVersion } from '../../lib/effects.js'
 
 const props = defineProps({
   dark: { type: Boolean, default: false },
@@ -144,7 +144,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="fx-layer">
+  <div class="effects-layer">
     <canvas ref="canvas" class="particle-canvas"></canvas>
   </div>
 </template>
