@@ -6,16 +6,16 @@ export const profile = reactive({
   login: 'praxpur',
   name: 'Praxpur',
   bio: '记录技术、设计与生活。',
-  company: 'UJN',
-  location: 'JiNan, China',
+  company: '🏫University Of JiNan',
+  location: '🗺️China',
   blog: 'https://www.blog.proletlib.xyz',
   twitter: 'qing1435',
   avatar: 'https://github.com/praxpur.png',
   url: 'https://github.com/praxpur',
-  followers: 0,
-  following: 0,
-  publicRepos: 2,
-  since: '2024',
+  followers: 23,
+  following: 86,
+  publicRepos: 18,
+  since: '🗓️2021',
 })
 
 export const repos = reactive([
@@ -27,22 +27,33 @@ export const repos = reactive([
     url: 'https://github.com/praxpur/PinEase',
   },
   {
-    name: 'PraxBlog-Template',
-    desc: '基于 Vue 3 与 Material Design 3 的个人博客模板，包含动态取色、液态玻璃底栏与视差粒子动效。',
-    lang: 'Vue',
+    name:'AStep-Agent',
+    desc:'面向Web 前端开发教材的项目教学与自学的智能助学工作台。',
+    lang:'TypeScript',
     stars: 0,
-    url: 'https://github.com/praxpur',
+    url:'https://github.com/praxpur/AStep-Agent'
+  },
+  {
+    name:'UJNGateSnap',
+    desc:'门禁照片处理工具，适用于济南大学“智慧济大”企业微信，支持照片导出和生成视频。',
+    lang:'Python',
+    stars:0,
+    url:'https://github.com/praxpur/UJNGateSnap'
+  },
+   {
+    name:'Ace',
+    desc:'超星学习通和智慧树/知到统一刷课平台。',
+    lang:'Python',
+    stars:2,
+    url:'https://github.com/praxpur/Ace'
   },
 ])
 
 export const langColor = {
   Vue: '#41b883',
   Python: '#3572A5',
-  'C#': '#178600',
   JavaScript: '#f1e05a',
   TypeScript: '#3178c6',
-  'C++': '#f34b7d',
-  C: '#555555',
 }
 
 let fetched = false
@@ -50,10 +61,7 @@ export async function refreshFromGitHub() {
   if (fetched) return
   fetched = true
   try {
-    const [uRes, rRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${GITHUB_USER}`),
-      fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=6`),
-    ])
+    const uRes = await fetch(`https://api.github.com/users/${GITHUB_USER}`)
     if (uRes.ok) {
       const u = await uRes.json()
       if (u.name) profile.name = u.name
@@ -69,23 +77,6 @@ export async function refreshFromGitHub() {
       if (typeof u.following === 'number') profile.following = u.following
       if (typeof u.public_repos === 'number') profile.publicRepos = u.public_repos
       if (u.created_at) profile.since = u.created_at.slice(0, 4)
-    }
-  
-    if (rRes.ok) {
-      const list = await rRes.json()
-      if (Array.isArray(list) && list.length) {
-        const mapped = list
-          .filter((r) => !r.fork)
-          .slice(0, 4)
-          .map((r) => ({
-            name: r.name,
-            desc: r.description || '暂无简介',
-            lang: r.language || null,
-            stars: r.stargazers_count || 0,
-            url: r.html_url,
-          }))
-        if (mapped.length) repos.splice(0, repos.length, ...mapped)
-      }
     }
   } catch {
     // 离线或限流时保留本地默认数据

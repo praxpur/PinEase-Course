@@ -76,6 +76,13 @@
 
 .about-link {
   text-decoration: none;
+  gap: 8px;
+}
+
+.about-link svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
 }
 
 .about-stats {
