@@ -53,7 +53,7 @@ function render() {
               symbolSize: 6,
               lineStyle: { color: color('line'), width: 2 },
               itemStyle: { color: color('line') },
-              areaStyle: { color: color('area'), opacity: 0.7 },
+              areaStyle: { color: color('area'), opacity: 0.22 },
             },
           ]
         : [

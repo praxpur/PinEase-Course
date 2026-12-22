@@ -1,10 +1,4 @@
 <script setup>
-/**
- * 移动端跟手滑动液态玻璃底栏（参考 PraxBlog TabBar）：
- * - 按住底栏任意位置，玻璃指示器“浮起”并跟随手指左右滑动，经过的标签会高亮
- * - 松手后指示器以弹簧曲线吸附到最近的标签并切换页面
- * - 轻点或键盘（Tab + Enter）同样可用
- */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import NavIcon from './NavIcon.vue'
 
@@ -199,7 +193,7 @@ const indicatorStyle = computed(() => ({
   pointer-events: none;
   transform-origin: center;
   background: color-mix(in srgb, var(--md-secondary-container) 85%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  box-shadow: inset 0px 1px 1px rgb(255 255 255 / 0.5);
 }
 
 .indicator.lifted {
@@ -249,7 +243,7 @@ const indicatorStyle = computed(() => ({
 }
 
 .tabbar-label {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 12px;
   font-weight: 600;
 }

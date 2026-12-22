@@ -52,46 +52,11 @@
 	--md-surface-container-high: rgb(232 233 222);
 	--md-surface-container-highest: rgb(226 227 216);
 
-	--md-surface-low: var(--md-surface-container-low);
-	--md-surface-high: var(--md-surface-container-high);
-	--lime: rgb(177 209 138);
-	--danger: var(--md-error);
-	--ok: var(--md-primary);
-	--ok-soft: var(--md-primary-container);
-	--warn: #b36b00;
-	--warn-soft: #fff0d6;
-	--accent-soft: var(--md-secondary-container);
-	--chart-text: var(--md-on-surface-variant);
-	--chart-surface: var(--md-surface);
-	--chart-border: var(--md-outline-variant);
-	--chart-grid: var(--md-surface-container-high);
-	--chart-good: var(--md-primary);
-	--chart-bad: #e69d45;
-	--chart-line: var(--md-primary);
-	--chart-area: rgba(76, 102, 43, 0.22);
-	--stage-bg: #eef2e4;
-	--hud-bg: rgba(249, 250, 239, 0.86);
-	--hud-hover: rgba(232, 233, 222, 0.96);
-	--hud-line: rgba(117, 121, 108, 0.28);
-	--hud-text: var(--md-on-surface);
-	--warn-line: rgba(179, 107, 0, 0.35);
-	--danger-line: rgba(186, 26, 26, 0.35);
-	--illustration-halo: var(--md-primary-container);
-	--illustration-line: var(--md-outline);
-	--illustration-skin: #dcbfa4;
-	--illustration-skin-shade: #c9a584;
-	--illustration-hair: #3a4230;
-	--illustration-top: var(--md-primary);
-	--illustration-top-light: #6d8c42;
-	--illustration-ok: var(--md-primary);
-	--illustration-warn: #e69d45;
-	--shadow: 0 18px 50px rgba(31, 55, 1, 0.09);
-
     font-size: 16px;
     font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
     line-height: 1.65;
-    color:var(--md-on-surface);
-    background:var(--md-surface);
+    color: var(--md-on-surface);
+    background: var(--md-surface);
 
     font-synthesis: none; 
     /* 禁止浏览器“假装”加粗、倾斜或合成小型大写字母。 */
@@ -147,41 +112,56 @@
     --md-surface-container: rgb(30 32 26);
     --md-surface-container-high: rgb(40 43 36);
     --md-surface-container-highest: rgb(51 54 46);
+}
 
-    --md-surface-low: var(--md-surface-container-low);
-    --md-surface-high: var(--md-surface-container-high);
-    --lime: #d6f53a;
-    --danger: var(--md-error);
-    --ok: var(--md-primary);
-    --ok-soft: var(--md-primary-container);
-    --warn: #f3ca83;
-    --warn-soft: #4b3420;
-    --accent-soft: var(--md-secondary-container);
-    --chart-text: var(--md-on-surface-variant);
-    --chart-surface: var(--md-surface-container);
-    --chart-border: var(--md-outline-variant);
-    --chart-grid: var(--md-surface-container-high);
-    --chart-good: var(--md-primary);
-    --chart-bad: #f3ca83;
-    --chart-line: var(--md-primary);
-    --chart-area: rgba(177, 209, 138, 0.24);
-    --stage-bg: #1e2217;
-    --hud-bg: rgba(26, 28, 22, 0.8);
-    --hud-hover: rgba(40, 43, 36, 0.94);
-    --hud-line: rgba(197, 200, 186, 0.22);
-    --hud-text: var(--md-on-surface);
-    --warn-line: rgba(243, 202, 131, 0.4);
-    --danger-line: rgba(255, 180, 171, 0.4);
-    --illustration-halo: #2a331e;
-    --illustration-line: var(--md-outline);
-    --illustration-skin: #d2b294;
-    --illustration-skin-shade: #b8946f;
-    --illustration-hair: #b8c2a8;
-    --illustration-top: #7d9e52;
-    --illustration-top-light: #a2c276;
-    --illustration-ok: var(--md-primary);
-    --illustration-warn: #f3ca83;
-    --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+/* 语义别名层：全部由 --md-* 派生，切换新 MD3 配色时只需替换上方两组 --md-* 变量 */
+:root {
+	--md-surface-low: var(--md-surface-container-low);
+	--md-surface-high: var(--md-surface-container-high);
+
+	--ok: var(--md-primary);
+	--ok-soft: var(--md-primary-container);
+	--warn: var(--md-error);
+	--warn-soft: var(--md-error-container);
+	--warn-line: color-mix(in srgb, var(--md-error) 35%, transparent);
+	--danger: var(--md-error);
+	--danger-line: color-mix(in srgb, var(--md-error) 35%, transparent);
+	--accent-soft: var(--md-secondary-container);
+
+	--chart-text: var(--md-on-surface-variant);
+	--chart-surface: var(--md-surface-container);
+	--chart-border: var(--md-outline-variant);
+	--chart-grid: var(--md-surface-container-high);
+	--chart-good: var(--md-primary);
+	--chart-bad: var(--md-error);
+	--chart-line: var(--md-primary);
+	--chart-area: var(--md-primary);
+
+	--stage-bg: var(--md-surface-container-high);
+	--hud-bg: color-mix(in srgb, var(--md-surface) 84%, transparent);
+	--hud-hover: color-mix(in srgb, var(--md-surface-container-high) 95%, transparent);
+	--hud-line: color-mix(in srgb, var(--md-outline) 28%, transparent);
+	--hud-text: var(--md-on-surface);
+
+	--illustration-halo: var(--md-primary-container);
+	--illustration-line: var(--md-outline);
+	/* 人物肤色与发色保持自然暖色（不随主题色变绿） */
+	--illustration-skin: #dcbfa4;
+	--illustration-skin-shade: #c9a584;
+	--illustration-hair: #3a322c;
+	--illustration-top: var(--md-primary);
+	--illustration-top-light: var(--md-secondary);
+	--illustration-ok: var(--md-primary);
+	--illustration-warn: var(--md-error);
+
+	--shadow: 0 18px 50px color-mix(in srgb, var(--md-shadow) 14%, transparent);
+}
+
+:root.dark {
+	--illustration-skin: #d2b294;
+	--illustration-skin-shade: #b8946f;
+	--illustration-hair: #3a322c;
+	--shadow: 0 18px 50px color-mix(in srgb, var(--md-shadow) 38%, transparent);
 }
 
 

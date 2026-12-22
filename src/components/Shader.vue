@@ -54,7 +54,7 @@
         gl.uniform3fv(u('uBase'), cssColor('--md-surface'))
         gl.uniform3fv(u('uA'), cssColor('--md-primary'))
         gl.uniform3fv(u('uB'), cssColor('--md-tertiary-container'))
-        gl.uniform3fv(u('uC'), cssColor('--px-lime'))
+        gl.uniform3fv(u('uC'), cssColor('--md-secondary-container'))
         gl.uniform1f(u('uDark'), document.documentElement.classList.contains('dark') ? 1 : 0)
     }
     setColors()

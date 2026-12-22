@@ -24,7 +24,7 @@
   height: 280px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--px-lime);
+  background: var(--md-primary);
   opacity: .2;
   filter: blur(56px);
   pointer-events: none;
@@ -37,7 +37,7 @@
   border-radius: 50%;
   object-fit: cover;
   background: var(--md-surface);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--px-lime) 60%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-primary) 60%, transparent);
   transform: translateZ(40px);
 }
 

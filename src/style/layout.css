@@ -253,7 +253,7 @@
   border: 1px solid color-mix(in srgb, var(--md-primary) 35%, transparent);
   border-radius: 28px;
   color: var(--md-primary);
-  background: rgba(255, 255, 255, .24);
+  background: color-mix(in srgb, var(--md-surface-container-lowest) 45%, transparent);
 }
 
 .splash-word {
@@ -295,7 +295,7 @@
   border-radius: 14px;
   color: var(--md-surface);
   background: var(--md-on-surface);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--md-shadow) 18%, transparent);
   font-size: 14px;
 }
 
@@ -305,8 +305,8 @@
   height: 20px;
   place-items: center;
   border-radius: 50%;
-  color: #1d1b20;
-  background: #d6f53a;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
 }
 
 .toast-enter-active,

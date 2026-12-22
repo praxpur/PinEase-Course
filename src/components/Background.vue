@@ -20,7 +20,7 @@ let lastScroll = window.scrollY
 const toRgb = (arr) => arr.map((v) => Math.round(v * 255)).join(',')
 
 function readColors() {
-  limeRgb = toRgb(cssColor('--px-lime'))
+  limeRgb = toRgb(cssColor('--md-tertiary'))
   primaryRgb = toRgb(cssColor('--md-primary'))
 }
 

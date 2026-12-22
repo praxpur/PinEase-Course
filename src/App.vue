@@ -208,36 +208,24 @@ const channelDetails = computed(()=>{
                 <span>摄像头画面与关键点仅在当前设备处理，记录保存在本机</span>
               </div>
             </div>
-            <div v-tilt="5" class="hero-visual">
-              <div class="visual-glow"></div>
-              <div class="pine-illustration">
-                <PineLogo :size="196" class="pine-hero-svg" />
-                <span class="pine-ring ring-one"></span>
-                <span class="pine-ring ring-two"></span>
-              </div>
-              <div class="visual-caption">坐得稳，学得久</div>
-            </div>
           </div>
 
           <div class="section-heading">
             <div><span class="eyebrow">CORE ALGORITHM</span><h2>核心检测能力</h2></div>
-            <span class="heading-mark">01 / 03</span>
+          
           </div>
           <div class="feature-grid">
             <article class="feature-card feature-primary">
-              <span class="feature-icon">⌖</span>
               <h3>8 秒个体校准</h3>
               <p>采集中位数与稳定性校验，自动建立头肩相对几何基线，消除身高与摄像头距离差异。</p>
               <button @click="goMonitor">立即校准 <span>↗</span></button>
             </article>
             <article class="feature-card">
-              <span class="feature-icon">⌁</span>
               <h3>7 通道防抖判断</h3>
               <p>融合头部俯仰、歪头、头颈压缩、高低肩、手托脸与时间窗防抖，短暂动作不误报。</p>
               <button @click="goMonitor">查看实时通道 <span>↗</span></button>
             </article>
             <article class="feature-card">
-              <span class="feature-icon">◌</span>
               <h3>本地识别与隐私保护</h3>
               <p>浏览器本地运行 Pose Landmarker，画面不上传服务器，并支持本地历史统计。</p>
               <button @click="setView('history')">打开历史趋势 <span>↗</span></button>

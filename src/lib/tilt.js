@@ -19,7 +19,7 @@ export const vTilt = {
       el.style.transition = 'transform .12s ease-out'
       el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * max}deg) rotateY(${(x - 0.5) * max}deg) scale3d(1.02,1.02,1.02)`
       glare.style.opacity = '1'
-      glare.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, color-mix(in srgb, var(--px-lime) 22%, transparent), transparent 55%)`
+      glare.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, color-mix(in srgb, var(--md-primary) 20%, transparent), transparent 55%)`
     }
 
     const leave = () => {

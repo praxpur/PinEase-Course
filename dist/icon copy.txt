@@ -1,0 +1,16 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"  //XML Namespace（XML 命名空间）标识符
+    viewBox="0 0 192 192"> //
+    <rect width="192" height="192" rx="42" fill="#eeefe3"/> //rx为圆角半径
+    <path 
+        d="M96 153V69M96 34L55 94H76L44 134H148L116 94H137L96 34Z" 
+        fill="none" 
+        stroke="#4c662b" 
+        stroke-width="8" 
+        stroke-linecap="round"   //端点形状
+        // butt（平齐截断，默认）、square（方头，两端会多伸出半个线宽）
+
+        stroke-linejoin="round"  //拐角形状
+        //miter（尖角，默认）、bevel（斜切平角）
+    />
+</svg>

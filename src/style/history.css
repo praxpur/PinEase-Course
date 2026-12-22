@@ -645,7 +645,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(0, 0, 0, .42);
+  background: color-mix(in srgb, var(--md-scrim) 42%, transparent);
   backdrop-filter: blur(4px);
 }
 

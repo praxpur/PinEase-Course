@@ -11,7 +11,7 @@ const chars = computed(() => [...props.text])
 </script>
 
 <template>
-  <span :key="text" class="split" style="perspective: 600px">
+  <span :key="text" class="split-text" style="perspective: 600px">
     <span
       v-for="(ch, i) in chars"
       :key="i"
