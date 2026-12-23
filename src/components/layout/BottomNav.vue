@@ -74,6 +74,7 @@ function follow(clientX) {
   }
   const now = performance.now()
   const v = Math.abs(clientX - lastX) / Math.max(1, now - lastT)
+  
   stretch.value = 1 + Math.min(v * 0.12, 0.28)
   lastX = clientX
   lastT = now

@@ -13,13 +13,9 @@ defineProps({
 const emit = defineEmits(['go-monitor'])
 
 const monitor = useMonitor()
-// 统计时间范围（7 天或 30 天）
 const days = ref(7)
-// 当前打开详情弹窗的监测记录
 const details = ref(null)
-// 分段记录分页显示条数
 const visibleCount = ref(30)
-// 每日明细表是否展开全部天数（默认只看最近 7 天）
 const showAllDays = ref(false)
 
 // 切换统计周期时重置分页和展开状态
@@ -49,7 +45,7 @@ const summary = computed(() => {
   }
 })
 
-// 每日热力图格子数据（level 0 无记录，1~4 按参考坐姿占比递进）
+// 每日热力图格子数据
 const heatCells = computed(() =>
   stats.value.map((day) => {
     const percent = day.ratio === null ? null : Math.round(day.ratio * 100)
@@ -64,7 +60,7 @@ const heatCells = computed(() =>
 )
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-// 每日明细表行数据（以周期内最高有效时长为 100% 基准计算条宽，倒序排列）
+// 每日明细表行数据
 const dayRows = computed(() => {
   const peak = Math.max(...stats.value.map((d) => d.goodSeconds + d.badSeconds), 1)
   return stats.value
@@ -100,7 +96,7 @@ const filteredRecords = computed(() => {
 
 const visibleRecords = computed(() => filteredRecords.value.slice(0, visibleCount.value))
 
-// 导出当前周期的 CSV 汇总文件
+// 导出CSV
 function exportCSV() {
   downloadFile(`PinEase-summary-${days.value}d-${localDay()}.csv`, csvSummary(source.value, days.value), 'text/csv;charset=utf-8')
 }
@@ -119,7 +115,7 @@ function exportCSV() {
       </div>
     </header>
 
-    <!-- 周期切换（7 天 / 30 天） -->
+    <!-- 周期切换 -->
     <div class="history-toolbar">
       <div class="segmented">
         <button
@@ -172,7 +168,7 @@ function exportCSV() {
       </div>
     </section>
 
-    <!-- ECharts 双图：时长柱状图 + 占比折线图 -->
+    <!-- ECharts 双图 -->
     <section class="chart-grid">
       <div class="chart-panel">
         <div class="chart-heading">
@@ -297,7 +293,7 @@ function exportCSV() {
       <p class="records-footnote">占比只按可靠识别的时长计算。未知、离座和暂停单独统计，不会被当作正常坐姿。</p>
     </section>
 
-    <!-- 单次监测详情弹窗（点击遮罩关闭，.stop 阻止弹窗内部点击冒泡） -->
+    <!-- 单次监测详情弹窗 -->
     <div v-if="details" class="modal-backdrop" @click="details = null">
       <div class="modal-card" @click.stop>
         <div class="modal-head">

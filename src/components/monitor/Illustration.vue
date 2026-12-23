@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
-// 坐姿正/异常示意图（SVG 路径由 AI 生成，上衣/光环/状态线跟随 --md-* 主题变量）
+// 坐姿示意图
 const props = defineProps({
   bad: { type: Boolean, default: false },
 })

@@ -15,7 +15,7 @@ let observer = null
 function render() {
   if (!chart) return
 
-  // 读取当前主题下的 --chart-* 变量（深浅色切换后会实时变化）
+  // 读取当前主题下的 --chart-* 变量
   const styles = getComputedStyle(document.documentElement)
   const color = (name) => styles.getPropertyValue('--chart-' + name).trim()
   const options = {
@@ -56,7 +56,7 @@ function render() {
               symbolSize: 6,
               lineStyle: { color: color('line'), width: 2 },
               itemStyle: { color: color('line') },
-              // ECharts 不支持 color-mix()，这里配合纯色变量用 opacity 控制面积透明度
+              // ECharts 不支持 color-mix()，配合纯色变量用 opacity 控制面积透明度
               areaStyle: { color: color('area'), opacity: 0.22 },
             },
           ]
@@ -79,11 +79,11 @@ function render() {
             },
           ],
   }
-  // true 表示不合并旧配置，切换图表类型或主题时彻底重绘
+  // 表示不合并旧配置，切换图表类型或主题时彻底重绘
   chart.setOption(options, true)
 }
 
-// 数据、图表类型或主题变化时重绘（flush: 'post' 确保等 DOM 更新完再读样式变量）
+// 数据、图表类型或主题变化时重绘
 watch(() => [props.stats, props.variant, props.dark], render, { deep: true, flush: 'post' })
 
 onMounted(() => {

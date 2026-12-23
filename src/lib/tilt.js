@@ -1,4 +1,4 @@
-// v-tilt：3D 透视倾斜 + 跟随光斑（按事件 pointerType 动态跳过触控）。
+// v-tilt：3D 透视倾斜 + 跟随光斑。
 export const vTilt = {
   mounted(el, { value }) {
     const max = value ?? 8

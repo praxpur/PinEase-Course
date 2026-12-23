@@ -11,7 +11,7 @@ export function cssColor(name) {
   return [d[0] / 255, d[1] / 255, d[2] / 255]
 }
 
-// 主题（.dark 类）变化时返回递增版本号，便于粒子重读 CSS 变量颜色
+// 主题变化时返回递增版本号，便于粒子重读 CSS 变量颜色
 export function useThemeVersion() {
   const version = ref(0)
   let observer
@@ -25,7 +25,7 @@ export function useThemeVersion() {
   return version
 }
 
-// 全局鼠标位置（视口像素）
+// 全局鼠标位置
 export const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false }
 window.addEventListener(
   'pointermove',
