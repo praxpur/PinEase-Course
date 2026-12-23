@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
+// 坐姿正/异常示意图（SVG 路径由 AI 生成，上衣/光环/状态线跟随 --md-* 主题变量）
 const props = defineProps({
   bad: { type: Boolean, default: false },
 })
@@ -56,6 +57,7 @@ const frontDots = computed(() => Object.values(front.value))
           stroke-linecap="round"
         />
       </g>
+      
       <g :transform="bad ? 'translate(0 30) rotate(6 260 150)' : 'translate(0 10)'">
         <ellipse cx="227" cy="122" rx="5.5" ry="9" fill="var(--illustration-skin-shade)" />
         <ellipse cx="293" cy="122" rx="5.5" ry="9" fill="var(--illustration-skin-shade)" />

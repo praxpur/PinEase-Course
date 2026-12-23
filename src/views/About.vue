@@ -63,16 +63,15 @@
         </a>
 
         <a
-          v-if="profile.twitter"
-          :href="`https://x.com/${profile.twitter}`"
-          target="_blank"
-          rel="noopener"
+          v-if="profile.email"
+          :href="`mailto:${profile.email}`"
           class="tonal-button state about-link"
         >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
           </svg>
-          <span>@{{ profile.twitter }}</span>
+          <span>{{ profile.email }}</span>
         </a>
 
         <a v-if="profile.blog" :href="profile.blog" target="_blank" rel="noopener" class="outlined-button state about-link">

@@ -1,8 +1,7 @@
 <script setup>
-import { onBeforeUnmount,onMounted,ref } from 'vue';
-import {finePointer,mouse} from '../../lib/effects.js'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { mouse } from '../../lib/effects.js'
 
-const supported = finePointer()
 const dot = ref(null)
 const ring = ref(null)
 
@@ -11,25 +10,31 @@ const shown = ref(false)
 const hover = ref(false)
 
 let raf = 0
-const ringPos = {x:mouse.x, y:mouse.y}
+const ringPos = { x: mouse.x, y: mouse.y }
 
 const onOver = (event) => {
+  if (event.pointerType === 'touch') return
   hover.value = !!event.target?.closest?.('a,button,input,textarea,select,summary,[data-cursor]')
 }
-const onDown = () => {
+const onDown = (event) => {
+  if (event.pointerType === 'touch') return
   down.value = true
 }
-const onUp = () => {
+const onUp = (event) => {
+  if (event.pointerType === 'touch') return
   down.value = false
 }
-const onMove = () => {
+const onMove = (event) => {
+  if (event.pointerType === 'touch') {
+    shown.value = false
+    return
+  }
   shown.value = true
 }
 const onLeave = () => {
   shown.value = false
 }
 onMounted(() => {
-  if (!supported) return
   window.addEventListener('pointerover', onOver)
   window.addEventListener('pointerdown', onDown)
   window.addEventListener('pointerup', onUp)
@@ -37,7 +42,7 @@ onMounted(() => {
   document.addEventListener('pointerleave', onLeave)
 
   const frame = () => {
-    if (dot.value && ring.value) {
+    if (shown.value && dot.value && ring.value) {
       ringPos.x += (mouse.x - ringPos.x) * 0.18
       ringPos.y += (mouse.y - ringPos.y) * 0.18
       dot.value.style.transform = `translate3d(${mouse.x}px,${mouse.y}px,0)`
@@ -59,15 +64,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-      <div v-if="supported" class="cursor-layer" :class="{ shown }">
-        <div ref="ring" class="cursor-anchor">
-            <div class="cursor-ring" :class="{ hover, down }"></div>
-        </div>
-        <div ref="dot" class="cursor-anchor">
-            <div class="cursor-dot" :class="{ hover }"></div>
-        </div>
+  <div class="cursor-layer" :class="{ shown }">
+    <div ref="ring" class="cursor-anchor">
+      <div class="cursor-ring" :class="{ hover, down }"></div>
     </div>
-    
+    <div ref="dot" class="cursor-anchor">
+      <div class="cursor-dot" :class="{ hover }"></div>
+    </div>
+  </div>
 </template>
 
 <style scoped>

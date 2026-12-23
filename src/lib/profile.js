@@ -8,8 +8,8 @@ export const profile = reactive({
   bio: '记录技术、设计与生活。',
   company: '🏫University Of JiNan',
   location: '🗺️China',
-  blog: 'https://www.blog.proletlib.xyz',
-  twitter: 'qing1435',
+  blog: 'https://blog.proletlib.xyz',
+  email: 'fnme370679@gmail.com',
   avatar: 'https://github.com/praxpur.png',
   url: 'https://github.com/praxpur',
   followers: 23,
@@ -70,7 +70,6 @@ export async function refreshFromGitHub() {
       if (u.company) profile.company = u.company
       if (u.location) profile.location = u.location
       if (u.blog) profile.blog = u.blog.startsWith('http') ? u.blog : `https://${u.blog}`
-      if (u.twitter_username) profile.twitter = u.twitter_username
       if (u.avatar_url) profile.avatar = u.avatar_url
       if (u.html_url) profile.url = u.html_url
       if (typeof u.followers === 'number') profile.followers = u.followers

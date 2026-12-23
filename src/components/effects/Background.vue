@@ -19,6 +19,7 @@ let lastScroll = window.scrollY
 
 const toRgb = (arr) => arr.map((v) => Math.round(v * 255)).join(',')
 
+// 从 CSS 变量读取粒子颜色，转成 "r,g,b" 字符串供 rgba() 拼接
 function readColors() {
   limeRgb = toRgb(cssColor('--md-tertiary'))
   primaryRgb = toRgb(cssColor('--md-primary'))
@@ -30,12 +31,14 @@ function resize() {
   const rect = el.getBoundingClientRect()
   width = rect.width
   height = rect.height
+  // 限制最高 2x dpr，兼顾高分屏清晰度与性能
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   el.width = width * dpr
   el.height = height * dpr
   const ctx = el.getContext('2d')
   if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
+  // 按画布面积动态控制粒子数量，上限 110 颗
   const want = Math.round(Math.min(110, (width * height) / 9000))
   while (particles.length < want) {
     particles.push({
@@ -49,6 +52,7 @@ function resize() {
   particles.length = want
 }
 
+// 滚动视差：粒子按 0.35 倍滚动距离反向平移，越界绕回另一侧
 function onScroll() {
   if (!height) return
   const dy = (window.scrollY - lastScroll) * 0.35
@@ -71,7 +75,9 @@ function draw() {
 
   ctx.clearRect(0, 0, width, height)
 
+  // 1. 更新粒子位置与速度
   for (const p of particles) {
+    // 鼠标靠近时施加排斥推力（半径约 118px）
     if (near) {
       const dx = p.x - mx
       const dy = p.y - my
@@ -83,14 +89,17 @@ function draw() {
         p.vy += dy * inv * f
       }
     }
+    // 速度阻尼 + 微小随机扰动，让粒子平稳飘游
     p.vx *= 0.96
     p.vy *= 0.96
     p.vx += (Math.random() - 0.5) * 0.03
     p.vy += (Math.random() - 0.5) * 0.03
+    // 环形穿屏
     p.x = (p.x + p.vx + width) % width
     p.y = (p.y + p.vy + height) % height
   }
 
+  // 2. 绘制邻近粒子连线（距离 < 110px，越近越不透明）
   for (let i = 0; i < particles.length; i++) {
     for (let j = i + 1; j < particles.length; j++) {
       const a = particles[i]
@@ -107,6 +116,7 @@ function draw() {
     }
   }
 
+  // 3. 绘制粒子本体（距鼠标 < 140px 时切换高亮色并放大）
   for (const p of particles) {
     const lit = near && Math.hypot(p.x - mx, p.y - my) < 140
     ctx.fillStyle = `rgba(${lit ? limeRgb : primaryRgb},${lit ? 1 : 0.7})`

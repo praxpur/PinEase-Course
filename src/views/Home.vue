@@ -1,6 +1,6 @@
 <script setup>
 import Split from '../components/effects/Split.vue'
-import Text from '../components/effects/Text.vue'
+import Scramble from '../components/effects/Scramble.vue'
 
 defineProps({
   initialDelay: { type: Number, default: 0 },
@@ -20,7 +20,7 @@ const emit = defineEmits(['go-monitor', 'go-history'])
     <div class="hero-grid">
       <div class="hero-copy">
         <p class="hero-slogan">
-          <Text text="POSTURE × FOCUS" :delay="initialDelay + 360" />
+          <Scramble text="POSTURE × FOCUS" :delay="initialDelay + 360" />
         </p>
         <p class="hero-desc">面向大学生自习场景的轻量坐姿提醒工具。通过本地摄像头与 MediaPipe 关键点识别，建立 8 秒个人坐姿基线，持续偏离时轻声提醒。</p>
         <div class="hero-actions">

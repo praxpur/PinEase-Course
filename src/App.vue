@@ -6,7 +6,7 @@ import BottomNav from './components/layout/BottomNav.vue'
 import Cursor from './components/effects/Cursor.vue'
 import History from './views/History.vue'
 import Home from './views/Home.vue'
-import PineLogo from './components/layout/Logo.vue'
+import Logo from './components/layout/Logo.vue'
 import MonitorView from './views/Monitor.vue'
 import NavIcon from './components/layout/NavIcon.vue'
 import Shader from './components/effects/Shader.vue'
@@ -75,7 +75,7 @@ watch(
     <!-- 桌面端 MD3 左侧导航栏 -->
     <nav class="nav-rail">
       <button class="rail-brand state" title="青松坐姿 · PinEase" @click="setView('home')">
-        <PineLogo :size="34" />
+        <Logo :size="34" />
         <span class="rail-brand-name">PinEase</span>
       </button>
 
@@ -108,9 +108,10 @@ watch(
     <!-- 移动端顶部栏 -->
     <header class="mobile-topbar">
       <button class="brand-button" @click="setView('home')">
-        <span class="brand-symbol"><PineLogo :size="24" /></span>
+        <span class="brand-symbol"><Logo :size="24" /></span>
         <span><strong>青松坐姿</strong><small>PINEASE POSTURE</small></span>
       </button>
+      
       <div class="top-actions">
         <button
           class="icon-button state"

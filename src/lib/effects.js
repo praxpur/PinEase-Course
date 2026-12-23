@@ -1,7 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-export const finePointer = () => window.matchMedia('(pointer: fine)').matches
-
 // 读取 CSS 变量颜色 → [r, g, b] (0..1)，借助离屏 canvas 统一解析任意 CSS 颜色格式
 const ctx = document.createElement('canvas').getContext('2d')
 export function cssColor(name) {

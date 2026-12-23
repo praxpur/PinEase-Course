@@ -1,9 +1,6 @@
-import { finePointer } from './effects.js'
-
-// v-tilt：3D 透视倾斜 + 跟随光斑。
+// v-tilt：3D 透视倾斜 + 跟随光斑（按事件 pointerType 动态跳过触控）。
 export const vTilt = {
   mounted(el, { value }) {
-    if (!finePointer()) return
     const max = value ?? 8
     const glare = document.createElement('span')
     glare.className = 'tilt-glare'
@@ -13,6 +10,7 @@ export const vTilt = {
     el.appendChild(glare)
 
     const move = (e) => {
+      if (e.pointerType === 'touch') return
       const b = el.getBoundingClientRect()
       const x = (e.clientX - b.left) / b.width
       const y = (e.clientY - b.top) / b.height

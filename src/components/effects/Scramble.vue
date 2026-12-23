@@ -1,5 +1,4 @@
 <script setup>
-// 解码文字：随机字符逐位“锁定”为目标文本；悬停时重播
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
@@ -36,7 +35,7 @@ onBeforeUnmount(() => {
 
 <template>
   <span class="scramble-text" data-cursor @pointerenter="play">{{ out }}</span>
-</template>
+</template> 
 
 <style scoped>
 .scramble-text {
