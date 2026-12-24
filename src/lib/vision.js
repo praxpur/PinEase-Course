@@ -1,18 +1,17 @@
-import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
+import { prepareVision } from './visionAssets.js'
 
-function buildAttempts(preference = 'lite') {
-  const models = preference === 'lite' ? ['lite'] : preference === 'full' ? ['full'] : ['full', 'lite']
-  return models.flatMap((model) =>
-    ['GPU', 'CPU'].map((delegate) => ({
-      model,
-      delegate,
-      file: `pose_landmarker_${model}.task`,
-    })),
-  )
+export function isMobileDevice() {
+  if (typeof navigator === 'undefined') return false
+  if (navigator.userAgentData?.mobile === true) return true
+  const ua = navigator.userAgent || ''
+  if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) return true
+  return /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1
 }
 
 export class VisionCamera {
-  constructor(onFrame, onError, getPreviewVideo) {
+  constructor(onFrame, onError, getPreviewVideo, report = () => {}) {
+    this.report = report
+    this.controller = new AbortController()
     this.onFrame = onFrame
     this.onError = onError
     this.getPreviewVideo = getPreviewVideo
@@ -27,61 +26,100 @@ export class VisionCamera {
     this.lastTimestamp = -1
     this.delegate = 'CPU'
     this.model = 'lite'
+    this.isMobile = isMobileDevice()
+    this.targetIntervalMs = 1000 / 12
   }
 
   async loadPose(preference = 'lite') {
+    const { signal } = this.controller
+    this.report('正在加载检测组件…')
+    const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision')
+    signal.throwIfAborted()
     const assets = new URL(import.meta.env.BASE_URL, window.location.href).href
     const files = await FilesetResolver.forVisionTasks(`${assets}wasm`)
+    const resources = await prepareVision(files, assets, preference, signal, this.report)
+    // 移动端 GPU delegate 易受 FP16 精度和 WebGL 竞争影响导致骨架闪烁或丢检，优先使用 CPU。
+    const delegates = this.isMobile ? ['CPU', 'GPU'] : ['GPU', 'CPU']
     const options = {
       runningMode: 'VIDEO',
       numPoses: 1,
-      minPoseDetectionConfidence: 0.6,
-      minPosePresenceConfidence: 0.6,
-      minTrackingConfidence: 0.6,
+      minPoseDetectionConfidence: this.isMobile ? 0.5 : 0.6,
+      minPosePresenceConfidence: this.isMobile ? 0.5 : 0.6,
+      minTrackingConfidence: this.isMobile ? 0.45 : 0.6,
     }
 
-    let lastError
-    for (const attempt of buildAttempts(preference)) {
-      try {
-        this.pose?.close()
-        const createdPose = await PoseLandmarker.createFromOptions(files, {
-          ...options,
-          baseOptions: {
-            modelAssetPath: `${assets}models/${attempt.file}`,
-            delegate: attempt.delegate,
-          },
-        })
-        if (this.closed) {
-          createdPose.close()
-          throw new Error('已取消启动。')
+    try {
+      for (let i = 0; i < delegates.length; i++) {
+        const delegate = delegates[i]
+        const isLast = i === delegates.length - 1
+        signal.throwIfAborted()
+        this.report('正在初始化 ' + delegate + ' 识别引擎…')
+        try {
+          const pose = await PoseLandmarker.createFromOptions(resources.files, {
+            ...options,
+            baseOptions: { modelAssetBuffer: resources.buffer, delegate },
+          })
+          if (signal.aborted) {
+            pose.close()
+            signal.throwIfAborted()
+          }
+          this.pose = pose
+          this.model = resources.model
+          this.delegate = delegate
+          return { type: 'ready', delegate, model: this.model }
+        } catch (error) {
+          if (signal.aborted || isLast) throw error
         }
-        this.pose = createdPose
-        this.model = attempt.model
-        this.delegate = attempt.delegate
-        return { type: 'ready', delegate: this.delegate, model: this.model }
-      } catch (error) {
-        lastError = error
       }
+    } finally {
+      resources.release()
     }
-    throw lastError instanceof Error ? lastError : new Error('姿态模型无法加载')
   }
 
   async open(cameraId = '', fps = 12, preference = 'lite') {
     this.closed = false
     this.lastVideoTime = -1
     this.lastTimestamp = -1
+    this.isMobile = isMobileDevice()
+    const effectiveFps = this.isMobile ? Math.min(fps, 12) : fps
+    this.targetIntervalMs = 1000 / Math.max(effectiveFps, 5)
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       throw new Error('摄像头需要 localhost 或 HTTPS，请通过本地开发地址打开。')
     }
     if (typeof HTMLVideoElement === 'undefined') {
       throw new Error('当前浏览器不支持视频元素，请使用新版 Chrome 或 Edge。')
     }
+    // 慢网下载时不占用摄像头。用户取消、超时或切到后台时终止未完成的请求。
+    let timeoutId
+    let result
+    try {
+      result = await Promise.race([
+        this.loadPose(preference),
+        new Promise((_, reject) => {
+          timeoutId = window.setTimeout(() => {
+            reject(new Error('识别资源准备超时，请检查网络后重试。'))
+            this.controller.abort()
+          }, 240_000)
+        }),
+      ])
+    } catch (error) {
+      this.controller.abort()
+      throw new Error('识别引擎启动失败：' + (error instanceof Error ? error.message : String(error)))
+    } finally {
+      window.clearTimeout(timeoutId)
+    }
+    this.controller.signal.throwIfAborted()
+    this.report('正在准备摄像头，请允许访问…')
+
+
+    // 获取视频流
+    const portrait = this.isMobile && window.innerHeight > window.innerWidth
     this.stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
-        width: { ideal: 640 },
-        height: { ideal: 480 },
-        frameRate: { ideal: 24, max: 30 },
+        width: { ideal: portrait ? 480 : 640 },
+        height: { ideal: portrait ? 640 : 480 },
+        frameRate: this.isMobile ? { ideal: 15, max: 24 } : { ideal: 24, max: 30 },
         ...(cameraId ? { deviceId: { exact: cameraId } } : { facingMode: { ideal: 'user' } }),
       },
     })
@@ -97,6 +135,8 @@ export class VisionCamera {
     }
     this.video.muted = true
     this.video.playsInline = true
+    this.video.setAttribute('playsinline', '')
+    this.video.setAttribute('webkit-playsinline', '')
     this.video.srcObject = this.stream
     await this.video.play().catch(() => {
       throw new Error('无法播放摄像头画面，请确认浏览器允许媒体播放后重试。')
@@ -113,33 +153,22 @@ export class VisionCamera {
           void track.applyConstraints({ advanced: [{ exposureMode: 'continuous' }] }).catch(() => {})
         }
       } catch {
-        // 硬件曝光控制可选
+        
       }
     }
 
-    let result
-    try {
-      let timeoutId
-      try {
-        result = await Promise.race([
-          this.loadPose(preference),
-          new Promise((_, reject) => {
-            timeoutId = window.setTimeout(() => reject(new Error('模型加载超时，请检查本地模型文件。')), 60000)
-          }),
-        ])
-      } finally {
-        if (timeoutId !== undefined) window.clearTimeout(timeoutId)
-      }
-    } catch (error) {
-      this.pose?.close()
-      this.pose = null
-      throw new Error('识别模型加载失败：' + (error instanceof Error ? error.message : String(error)))
-    }
     if (this.closed) throw new Error('已取消启动。')
-    this.timer = window.setInterval(() => {
-      void this.capture()
-    }, 1000 / Math.max(fps, 5))
+    this.scheduleNext(0)
     return { ...result, cameraId: track?.getSettings().deviceId ?? cameraId }
+  }
+
+  scheduleNext(delayMs) {
+    if (this.closed) return
+    if (this.timer !== null) window.clearTimeout(this.timer)
+    this.timer = window.setTimeout(() => {
+      this.timer = null
+      void this.capture()
+    }, Math.max(0, delayMs))
   }
 
   getSourceVideo() {
@@ -149,6 +178,8 @@ export class VisionCamera {
       const fallback = document.createElement('video')
       fallback.muted = true
       fallback.playsInline = true
+      fallback.setAttribute('playsinline', '')
+      fallback.setAttribute('webkit-playsinline', '')
       fallback.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;'
       fallback.srcObject = this.stream
       document.body.append(fallback)
@@ -160,6 +191,9 @@ export class VisionCamera {
   async capture() {
     if (this.closed || this.busy || !this.pose || !this.stream) return
     this.busy = true
+    const tickStart = performance.now()
+    let hasError = false
+    let ranInference = false
     try {
       const source = this.getSourceVideo()
       if (source.paused) await source.play()
@@ -168,30 +202,43 @@ export class VisionCamera {
         this.video = source
         this.lastVideoTime = -1
       }
-      if (source.readyState < 2 || source.currentTime === this.lastVideoTime) return
+      if (source.readyState < 2 || !source.videoWidth || !source.videoHeight || source.currentTime === this.lastVideoTime) return
       this.lastVideoTime = source.currentTime
       const timestamp = Math.max(performance.now(), this.lastTimestamp + 1)
       this.lastTimestamp = timestamp
       const begin = performance.now()
       const result = this.pose.detectForVideo(source, timestamp)
+      ranInference = true
       this.onFrame({
         type: 'frame',
         timestamp,
         landmarks: result.landmarks?.[0] ?? [],
-        width: source.videoWidth || 640,
-        height: source.videoHeight || 480,
+        width: source.videoWidth,
+        height: source.videoHeight,
         inferenceMs: performance.now() - begin,
       })
     } catch {
+      hasError = true
       this.onError('识别过程遇到问题，结束本次监测后重新开始。')
     } finally {
       this.busy = false
+      // 推理完成后至少留出一帧绘制空隙，避免移动端主线程被连续推理饿死。
+      if (!this.closed && !hasError) {
+        if (ranInference) {
+          const elapsed = performance.now() - tickStart
+          const minGap = this.isMobile ? 24 : 12
+          this.scheduleNext(Math.max(minGap, this.targetIntervalMs - elapsed))
+        } else {
+          this.scheduleNext(16)
+        }
+      }
     }
   }
 
   close() {
     this.closed = true
-    if (this.timer !== null) window.clearInterval(this.timer)
+    this.controller.abort()
+    if (this.timer !== null) window.clearTimeout(this.timer)
     this.timer = null
     this.pose?.close()
     this.pose = null

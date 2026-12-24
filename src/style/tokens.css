@@ -1,4 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+/* 随站点发布的可变字体子集，未覆盖的字符使用系统字体。 */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../fonts/DMsans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans SC';
+  src: url('../fonts/NotoSansSC.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0080-FFFF;
+}
+@font-face {
+  font-family: 'Noto Serif SC';
+  src: url('../fonts/NotoSerifSC.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
 
 :root {
 	--font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
@@ -53,7 +72,7 @@
 	--md-surface-container-highest: rgb(226 227 216);
 
     font-size: 16px;
-    font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+    font-family: 'DM Sans', 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
     line-height: 1.65;
     color: var(--md-on-surface);
     background: var(--md-surface);

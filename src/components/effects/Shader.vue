@@ -2,6 +2,10 @@
     import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
     import { cssColor, mouse, useThemeVersion } from '../../lib/effects.js'
 
+    const props = defineProps({
+        paused: { type: Boolean, default: false },
+    })
+
     const el = ref(null)
     const theme = useThemeVersion()
     let raf = 0
@@ -58,7 +62,10 @@
         gl.uniform1f(u('uDark'), document.documentElement.classList.contains('dark') ? 1 : 0)
     }
     setColors()
-    watch(theme, () => requestAnimationFrame(setColors))
+    watch(theme, () => requestAnimationFrame(() => {
+        setColors()
+        if (props.paused) drawOnce()
+    }))
 
     const scale = 0.5
     const resize = () => {
@@ -72,15 +79,32 @@
 
     const sm = { x: 0.5, y: 0.5 }
     const t0 = performance.now()
-    const frame = () => {
+    const drawOnce = () => {
         sm.x += (mouse.x / window.innerWidth - sm.x) * 0.05
         sm.y += (1 - mouse.y / window.innerHeight - sm.y) * 0.05
         gl.uniform2f(u('uMouse'), sm.x, sm.y)
         gl.uniform1f(u('uTime'), (performance.now() - t0) / 1000)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    const frame = () => {
+        if (props.paused) {
+            raf = 0
+            return
+        }
+        drawOnce()
         raf = requestAnimationFrame(frame)
     }
-    frame()
+    drawOnce()
+    if (!props.paused) raf = requestAnimationFrame(frame)
+
+    watch(() => props.paused, (paused) => {
+        if (paused) {
+            cancelAnimationFrame(raf)
+            raf = 0
+        } else if (!raf) {
+            raf = requestAnimationFrame(frame)
+        }
+    })
 
     onBeforeUnmount(() => {
         cancelAnimationFrame(raf)

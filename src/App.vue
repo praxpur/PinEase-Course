@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import About from './views/About.vue'
 import Background from './components/effects/Background.vue'
 import BottomNav from './components/layout/BottomNav.vue'
@@ -12,8 +12,12 @@ import NavIcon from './components/layout/NavIcon.vue'
 import Shader from './components/effects/Shader.vue'
 import SplashScreen from './components/effects/SplashScreen.vue'
 import { useMonitor } from './lib/useMonitor.js'
+import { isMobileDevice } from './lib/vision.js'
 
 const monitor = useMonitor()
+const isMobile = isMobileDevice()
+// 移动端监测期间暂停背景 Shader 和粒子动画，避免与姿态识别抢占 GPU/CPU
+const pauseEffects = computed(() => isMobile && (monitor.busy.value || monitor.running.value))
 
 const navItems = [
   { key: 'home', label: '首页' },
@@ -68,8 +72,8 @@ watch(
 
 <template>
   <SplashScreen />
-  <Shader />
-  <Background :dark="dark" />
+  <Shader :paused="pauseEffects" />
+  <Background :dark="dark" :paused="pauseEffects" />
   <Cursor />
   <div class="app-shell">
     <!-- 桌面端 MD3 左侧导航栏 -->

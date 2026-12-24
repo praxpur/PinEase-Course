@@ -1,10 +1,16 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, h, ref, watch } from 'vue'
 import { useMonitor } from '../lib/useMonitor.js'
 import { computeHealthScore, csvSummary, dailyStats, dateLabel, downloadFile, duration, localDay, shortTime } from '../lib/format.js'
 import ScoreRing from '../components/history/Score.vue'
 import SplitText from '../components/effects/Split.vue'
-import TrendChart from '../components/history/Chart.vue'
+
+// 图表单独加载，弱网下也可以先查看统计、记录和导出按钮。
+const TrendChart = defineAsyncComponent({
+  loader: () => import('../components/history/Chart.vue'),
+  loadingComponent: () => h('p', { role: 'status' }, '正在加载趋势图…'),
+  errorComponent: () => h('p', { role: 'alert' }, '趋势图加载失败，请刷新重试。'),
+})
 
 defineProps({
   dark: { type: Boolean, default: false },

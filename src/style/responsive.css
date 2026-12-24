@@ -113,6 +113,90 @@
     min-height: 270px;
   }
 
+  .camera-stage.portrait-video {
+    aspect-ratio: 3 / 4;
+    min-height: 360px;
+    max-height: 62svh;
+  }
+
+  .camera-placeholder {
+    inset: 48px 16px 64px;
+  }
+
+  .hud-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .hud-tools {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .hud-pill {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .hud-status {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-pill .status-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .hud-bottom {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    gap: 6px;
+  }
+
+  .stage-caption {
+    font-size: 12px;
+  }
+
+  .hud-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .stage-button {
+    height: 34px;
+    min-width: 0;
+    padding: 0 14px;
+    font-size: 13px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .stage-cta {
+    min-width: 0;
+    padding: 0 18px;
+  }
+
+  .calibration-overlay {
+    gap: 8px;
+    font-size: 13.5px;
+  }
+
+  .calibration-count {
+    font-size: 56px;
+  }
+
+  .calibration-track {
+    width: 160px;
+    height: 4px;
+  }
+
   .stage-privacy {
     display: none;
   }

@@ -4,6 +4,7 @@ import { cssColor, mouse, useThemeVersion } from '../../lib/effects.js'
 
 const props = defineProps({
   dark: { type: Boolean, default: false },
+  paused: { type: Boolean, default: false },
 })
 
 const canvas = ref(null)
@@ -125,12 +126,18 @@ function draw() {
     ctx.fill()
   }
 
+  if (props.paused) {
+    raf = 0
+    return
+  }
   raf = requestAnimationFrame(draw)
 }
 
 function start() {
   cancelAnimationFrame(raf)
+  raf = 0
   readColors()
+  if (props.paused) return
   draw()
 }
 
@@ -140,10 +147,18 @@ onMounted(() => {
   resize()
   readColors()
   window.addEventListener('scroll', onScroll, { passive: true })
-  start()
+  draw()
 })
 
 watch(() => props.dark, start)
+watch(() => props.paused, (paused) => {
+  if (paused) {
+    cancelAnimationFrame(raf)
+    raf = 0
+  } else if (!raf) {
+    draw()
+  }
+})
 watch(themeVersion, () => requestAnimationFrame(readColors))
 
 onBeforeUnmount(() => {

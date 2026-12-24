@@ -1,11 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMonitor } from '../../lib/useMonitor.js'
+import { isMobileDevice } from '../../lib/vision.js'
 import PostureIllustration from './Illustration.vue'
 
 const monitor = useMonitor()
 const video = ref(null)
 const canvas = ref(null)
+const isMobile = isMobileDevice()
+const isPortraitVideo = computed(() => monitor.frameHeight.value > monitor.frameWidth.value)
 
 // 是否正在显示摄像头预览
 const hasPreview = computed(() => !!monitor.stream.value && monitor.settings.value.showPreview)
@@ -29,13 +32,72 @@ const connections = [
   [7, 11],
   [8, 12],
 ]
-let resizeObserver = null
+const drawnJoints = [0, 7, 8, 11, 12, 13, 14, 15, 16]
+const ENTER_SCORE = isMobile ? 0.4 : 0.45
+const KEEP_SCORE = isMobile ? 0.25 : 0.3
+const HOLD_MS = 180
+const FADE_END_MS = 480
 
-// 把全局视频流绑定到 <video> 并尝试播放
+let resizeObserver = null
+let fadeTimer = null
+let smoothedPoints = new Map()
+let lastSize = { width: 0, height: 0, dpr: 1 }
+
+function clearFadeTimer() {
+  if (fadeTimer !== null) {
+    window.clearTimeout(fadeTimer)
+    fadeTimer = null
+  }
+}
+
+function resetSkeleton() {
+  clearFadeTimer()
+  smoothedPoints = new Map()
+}
+
+function pointScore(p) {
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return 0
+  return Math.min(p.visibility ?? 1, p.presence ?? 1)
+}
+
+function updateSmoothedPoints(points, now) {
+  for (const i of drawnJoints) {
+    const raw = points[i]
+    const prev = smoothedPoints.get(i)
+    const score = pointScore(raw)
+    const threshold = prev ? KEEP_SCORE : ENTER_SCORE
+    if (raw && score >= threshold) {
+      if (prev) {
+        const dist = Math.hypot(raw.x - prev.x, raw.y - prev.y)
+        // 静止时强平滑抑制抖动，快速移动时提高响应避免拖影
+        const alpha = dist < 0.008 ? 0.28 : dist < 0.03 ? 0.5 : 0.78
+        smoothedPoints.set(i, {
+          x: prev.x + alpha * (raw.x - prev.x),
+          y: prev.y + alpha * (raw.y - prev.y),
+          score,
+          lastSeenAt: now,
+        })
+      } else {
+        smoothedPoints.set(i, { x: raw.x, y: raw.y, score, lastSeenAt: now })
+      }
+    } else if (prev && now - prev.lastSeenAt > FADE_END_MS) {
+      smoothedPoints.delete(i)
+    }
+  }
+}
+
+// 把全局视频流绑定到 <video> 并尝试播放（避免重复赋值 srcObject 重置移动端视频管线）
 async function attach() {
   if (!video.value) return
-  video.value.srcObject = monitor.stream.value
-  if (monitor.stream.value) {
+  if (video.value.srcObject !== monitor.stream.value) {
+    video.value.srcObject = monitor.stream.value
+  }
+  if (!monitor.stream.value) {
+    resetSkeleton()
+    draw()
+    return
+  }
+  if (video.value.paused) {
     try {
       await video.value.play()
     } catch {
@@ -52,38 +114,92 @@ function updateVideoSize() {
   draw()
 }
 
-// 按 contain 比例在覆盖层 <canvas> 上绘制姿态骨架与关键点
-function draw() {
+// 按 contain 比例在覆盖层 <canvas> 上绘制平滑、无闪烁的姿态骨架与关键点
+function draw(fromLandmarkUpdate = false) {
   const target = canvas.value
   if (!target) return
   const rect = target.getBoundingClientRect()
+  if (rect.width <= 0 || rect.height <= 0) return
+
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  target.width = Math.round(rect.width * dpr)
-  target.height = Math.round(rect.height * dpr)
+  const nextW = Math.max(1, Math.round(rect.width * dpr))
+  const nextH = Math.max(1, Math.round(rect.height * dpr))
+  // 仅在画布尺寸真正变化时才重设 width/height，避免每帧重建位图导致移动端闪烁
+  if (target.width !== nextW || target.height !== nextH || lastSize.dpr !== dpr) {
+    target.width = nextW
+    target.height = nextH
+    lastSize = { width: nextW, height: nextH, dpr }
+  }
+
   const ctx = target.getContext('2d')
   if (!ctx) return
-  ctx.scale(dpr, dpr)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, rect.width, rect.height)
-  if (!hasPreview.value || !monitor.settings.value.showSkeleton) return
+
+  if (!hasPreview.value || !monitor.settings.value.showSkeleton) {
+    resetSkeleton()
+    return
+  }
+
+  const now = performance.now()
+  if (fromLandmarkUpdate) {
+    updateSmoothedPoints(monitor.landmarks.value, now)
+  }
+
+  // 删除已彻底过期的点，避免离座后残留
+  let hasStalePoints = false
+  for (const [i, pt] of smoothedPoints) {
+    const age = now - pt.lastSeenAt
+    if (age > FADE_END_MS) {
+      smoothedPoints.delete(i)
+    } else if (age > HOLD_MS) {
+      hasStalePoints = true
+    }
+  }
+
+  clearFadeTimer()
+  if (hasStalePoints || (smoothedPoints.size > 0 && monitor.landmarks.value.length === 0)) {
+    fadeTimer = window.setTimeout(() => {
+      fadeTimer = null
+      draw(false)
+    }, 80)
+  }
+  if (!smoothedPoints.size) return
+
+  const frameW = video.value?.videoWidth || monitor.frameWidth.value
+  const frameH = video.value?.videoHeight || monitor.frameHeight.value
+  if (!frameW || !frameH) return
 
   // 计算视频在画布中的实际显示区域与居中偏移
-  const points = monitor.landmarks.value
-  const scale = Math.min(rect.width / monitor.frameWidth.value, rect.height / monitor.frameHeight.value)
-  const w = monitor.frameWidth.value * scale
-  const h = monitor.frameHeight.value * scale
+  const scale = Math.min(rect.width / frameW, rect.height / frameH)
+  const w = frameW * scale
+  const h = frameH * scale
   const ox = (rect.width - w) / 2
   const oy = (rect.height - h) / 2
 
   const isBad = monitor.state.value === 'bad'
-  ctx.strokeStyle = isBad ? '#ffc46b' : '#ffffff'
-  ctx.fillStyle = '#ffffff'
-  ctx.lineWidth = 2
+  const baseStroke = isBad ? '#ffc46b' : '#ffffff'
+  const alphaFor = (pt) => {
+    const age = now - pt.lastSeenAt
+    if (age <= HOLD_MS) return 1
+    return Math.max(0, 1 - (age - HOLD_MS) / (FADE_END_MS - HOLD_MS))
+  }
+
+  ctx.lineWidth = isMobile ? 2.5 : 2
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.38)'
+  ctx.shadowBlur = 4
 
   // 骨架连线
   for (const [from, to] of connections) {
-    const a = points[from]
-    const b = points[to]
-    if (!a || !b || (a.visibility ?? 1) < 0.55 || (b.visibility ?? 1) < 0.55) continue
+    const a = smoothedPoints.get(from)
+    const b = smoothedPoints.get(to)
+    if (!a || !b) continue
+    const alpha = Math.min(alphaFor(a), alphaFor(b))
+    if (alpha <= 0.02) continue
+    ctx.globalAlpha = alpha
+    ctx.strokeStyle = baseStroke
     ctx.beginPath()
     ctx.moveTo(ox + a.x * w, oy + a.y * h)
     ctx.lineTo(ox + b.x * w, oy + b.y * h)
@@ -91,26 +207,43 @@ function draw() {
   }
 
   // 画关键点
-  for (const i of [0, 7, 8, 11, 12, 13, 14, 15, 16]) {
-    const p = points[i]
-    if (!p || (p.visibility ?? 1) < 0.55) continue
+  ctx.fillStyle = baseStroke
+  for (const i of drawnJoints) {
+    const p = smoothedPoints.get(i)
+    if (!p) continue
+    const alpha = alphaFor(p)
+    if (alpha <= 0.02) continue
+    ctx.globalAlpha = alpha
     ctx.beginPath()
-    ctx.arc(ox + p.x * w, oy + p.y * h, 3, 0, Math.PI * 2)
+    ctx.arc(ox + p.x * w, oy + p.y * h, isMobile ? 3.5 : 3, 0, Math.PI * 2)
     ctx.fill()
   }
+
+  ctx.globalAlpha = 1
+  ctx.shadowBlur = 0
 }
 
 watch(() => monitor.stream.value, attach)
 watch(
-  () => [monitor.landmarks.value, monitor.settings.value.showSkeleton, monitor.settings.value.showPreview, monitor.state.value],
-  draw,
+  () => monitor.landmarks.value,
+  () => draw(true),
+)
+watch(
+  () => [
+    monitor.settings.value.showSkeleton,
+    monitor.settings.value.showPreview,
+    monitor.state.value,
+    monitor.frameWidth.value,
+    monitor.frameHeight.value,
+  ],
+  () => draw(false),
 )
 
 onMounted(() => {
   if (video.value) monitor.bindCameraPreview(video.value)
   void attach()
   if (canvas.value) {
-    resizeObserver = new ResizeObserver(draw)
+    resizeObserver = new ResizeObserver(() => draw(false))
     resizeObserver.observe(canvas.value)
   }
   window.addEventListener('resize', updateVideoSize)
@@ -118,6 +251,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  resetSkeleton()
   resizeObserver?.disconnect()
   window.removeEventListener('resize', updateVideoSize)
   window.removeEventListener('orientationchange', updateVideoSize)
@@ -128,15 +262,17 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="camera-panel" :class="[{ 'has-video': hasPreview }, monitor.running.value && monitor.stateColor.value ? 'tone-' + monitor.stateColor.value : '']">
-    <div class="camera-stage">
+    <div class="camera-stage" :class="{ 'portrait-video': hasPreview && isPortraitVideo }">
       <!-- 摄像头预览与骨架叠加 -->
       <video
         ref="video"
         autoplay
         muted
         playsinline
+        webkit-playsinline
         :class="{ 'camera-preview-hidden': !hasPreview }"
         @loadedmetadata="updateVideoSize"
+        @resize="updateVideoSize"
       />
       <canvas ref="canvas" :class="{ invisible: !hasPreview }" />
 
@@ -166,7 +302,7 @@ onBeforeUnmount(() => {
 
       <div v-if="monitor.phase.value === 'loading'" class="camera-loading">
         <span class="loader" />
-        <span>正在准备摄像头与本地识别…</span>
+        <span role="status">{{ monitor.loadingStatus.value }}</span>
       </div>
 
       <!-- 基线校准倒计时 -->

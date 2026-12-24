@@ -19,7 +19,7 @@ const monitorHeading = computed(() => {
 const statusDescription = computed(() => {
   const p = monitor.phase.value
   if (p === 'idle') return '先用几秒钟建立参考坐姿，之后坐姿持续偏离时才会提醒。'
-  if (p === 'loading') return '首次准备需要加载识别模型，可能要等几秒。画面只在本机处理。'
+  if (p === 'loading') return '首次使用需要下载识别资源，准备好后再开启摄像头。画面只在本机处理。'
   if (p === 'calibrating') return '保持舒适坐姿，让鼻子、双耳与双肩稳定入镜。'
   if (p === 'paused') return '摄像头已关闭，点击“继续监测”恢复。'
   return monitor.displayReason.value

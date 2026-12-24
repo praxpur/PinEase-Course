@@ -1,6 +1,11 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
+import { init, use } from 'echarts/core'
+import { BarChart, LineChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+
+use([BarChart, LineChart, GridComponent, TooltipComponent, CanvasRenderer])
 
 const props = defineProps({
   stats: { type: Array, required: true },
@@ -88,7 +93,7 @@ watch(() => [props.stats, props.variant, props.dark], render, { deep: true, flus
 
 onMounted(() => {
   if (!element.value) return
-  chart = echarts.init(element.value)
+  chart = init(element.value)
   render()
   // 监听容器尺寸变化，自动适配图表宽高
   observer = new ResizeObserver(() => chart?.resize())

@@ -22,6 +22,7 @@ const settings = ref(storage.DEFAULT_SETTINGS)
 const profiles = ref([])
 const sessions = ref([])
 const phase = ref('idle')
+const loadingStatus = ref('')
 const state = ref('need_cal')
 const reason = ref('打开摄像头，建立你的参考坐姿')
 const displayState = ref('need_cal')
@@ -95,7 +96,7 @@ const records = computed(() => {
 const today = computed(() => dailyStats(records.value, 1)[0])
 const elapsed = computed(() => (session.value ? session.value.goodSeconds + session.value.badSeconds : 0))
 const stateLabel = computed(() =>
-  phase.value === 'idle' ? '还没有开始' : phase.value === 'loading' ? '正在准备摄像头' : STATE_LABELS[displayState.value],
+  phase.value === 'idle' ? '还没有开始' : phase.value === 'loading' ? '正在准备监测' : STATE_LABELS[displayState.value],
 )
 const stateColor = computed(() => {
   if (displayState.value === 'normal' && phase.value === 'monitoring') return 'green'
@@ -480,6 +481,7 @@ async function startCamera(resuming = false) {
     session.value = null
   }
   const generation = ++token
+  loadingStatus.value = '正在准备识别资源…'
   phase.value = 'loading'
   resetDynamics()
   profileMismatch = false
@@ -492,6 +494,9 @@ async function startCamera(resuming = false) {
         endSession()
       },
       () => cameraPreview,
+      (message) => {
+        if (generation === token) loadingStatus.value = message
+      },
     ),
   )
   camera = active
@@ -712,6 +717,7 @@ export function useMonitor() {
     displayQuality,
     error,
     busy,
+    loadingStatus,
     running,
     stream,
     landmarks,
